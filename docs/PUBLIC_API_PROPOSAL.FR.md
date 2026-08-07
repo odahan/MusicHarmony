@@ -1126,7 +1126,7 @@ string american = MusicFormatter.Format(
         TerminologyOverride = MusicTerminology.American
     }); // "Cm7"
 
-// Le défaut global reste French.
+// Le défaut global reste anglais.
 ```
 
 Exemple de reconnaissance suivie du nommage :

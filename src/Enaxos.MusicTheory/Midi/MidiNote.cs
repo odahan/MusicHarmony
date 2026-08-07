@@ -32,7 +32,7 @@ public static class MidiNote
         var pitch = EnharmonicSpelling.For(PitchClass.FromChromaticIndex(absolute), preference);
         // Recover the spelling-aware octave after choosing an enharmonic pitch. Subtracting
         // both the natural letter offset and accidental keeps B#/Cb-style boundaries correct.
-        var natural = pitch.Letter switch { NoteLetter.C => 0, NoteLetter.D => 2, NoteLetter.E => 4, NoteLetter.F => 5, NoteLetter.G => 7, NoteLetter.A => 9, NoteLetter.B => 11, _ => throw new InvalidOperationException() };
+        var natural = NoteLetterInfo.NaturalSemitone(pitch.Letter);
         return new Note(pitch, (absolute - natural - pitch.Accidental.Semitones) / 12);
     }
 }

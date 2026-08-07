@@ -151,8 +151,7 @@ public static class MusicFormatter
     };
 
     /// <summary>Maps supported chord identifiers to canonical lead-sheet suffixes.</summary>
-    private static string Abbreviation(string id) => id switch
-    { "chord.major" => "", "chord.minor" => "m", "chord.diminished" => "°", "chord.augmented" => "+", "chord.sus2" => "sus2", "chord.sus4" => "sus4", "chord.major6" => "6", "chord.minor6" => "m6", "chord.dominant7" => "7", "chord.major7" => "maj7", "chord.minor7" => "m7", "chord.half-diminished7" => "ø7", "chord.diminished7" => "°7", "chord.dominant9" => "9", "chord.major9" => "maj9", "chord.minor9" => "m9", "chord.dominant11" => "11", "chord.major11" => "maj11", "chord.minor11" => "m11", "chord.dominant13" => "13", "chord.major13" => "maj13", "chord.minor13" => "m13", _ => string.Concat("[", id, "]") };
+    private static string Abbreviation(string id) => ChordSuffixes.CanonicalSuffix(id);
 
     /// <summary>Formats only chord definitions that have a conventional display name.</summary>
     private static bool TryFormatKnownChord(Chord chord, ChordNameStyle style, Settings settings, out string name)
@@ -184,24 +183,45 @@ public static class MusicFormatter
     }
 
     /// <summary>Maps supported chord identifiers to canonical lead-sheet suffixes, or null when unnamed.</summary>
-    private static string? KnownAbbreviation(string id) => id switch
-    { "chord.major" => "", "chord.minor" => "m", "chord.diminished" => "°", "chord.augmented" => "+", "chord.sus2" => "sus2", "chord.sus4" => "sus4", "chord.major6" => "6", "chord.minor6" => "m6", "chord.dominant7" => "7", "chord.major7" => "maj7", "chord.minor7" => "m7", "chord.half-diminished7" => "ø7", "chord.diminished7" => "°7", "chord.dominant9" => "9", "chord.major9" => "maj9", "chord.minor9" => "m9", "chord.dominant11" => "11", "chord.major11" => "maj11", "chord.minor11" => "m11", "chord.dominant13" => "13", "chord.major13" => "maj13", "chord.minor13" => "m13", _ => null };
+    private static string? KnownAbbreviation(string id) => ChordSuffixes.TryGetCanonicalSuffix(id);
 
     /// <summary>Maps supported chord identifiers to localized full quality names.</summary>
-    private static string FullChordName(string id, MusicTerminology terminology)
-    {
-        var french = id switch { "chord.major" => "majeur", "chord.minor" => "mineur", "chord.diminished" => "diminué", "chord.augmented" => "augmenté", "chord.sus2" => "suspendu seconde", "chord.sus4" => "suspendu quarte", "chord.major6" => "sixte majeure", "chord.minor6" => "sixte mineure", "chord.dominant7" => "septième de dominante", "chord.major7" => "majeur septième", "chord.minor7" => "mineur septième", "chord.half-diminished7" => "semi-diminué septième", "chord.diminished7" => "diminué septième", "chord.dominant9" => "neuvième de dominante", "chord.major9" => "majeur neuvième", "chord.minor9" => "mineur neuvième", "chord.dominant11" => "onzième de dominante", "chord.major11" => "majeur onzième", "chord.minor11" => "mineur onzième", "chord.dominant13" => "treizième de dominante", "chord.major13" => "majeur treizième", "chord.minor13" => "mineur treizième", _ => id };
-        var american = id switch { "chord.major" => "major", "chord.minor" => "minor", "chord.diminished" => "diminished", "chord.augmented" => "augmented", "chord.sus2" => "suspended second", "chord.sus4" => "suspended fourth", "chord.major6" => "major sixth", "chord.minor6" => "minor sixth", "chord.dominant7" => "dominant seventh", "chord.major7" => "major seventh", "chord.minor7" => "minor seventh", "chord.half-diminished7" => "half-diminished seventh", "chord.diminished7" => "diminished seventh", "chord.dominant9" => "dominant ninth", "chord.major9" => "major ninth", "chord.minor9" => "minor ninth", "chord.dominant11" => "dominant eleventh", "chord.major11" => "major eleventh", "chord.minor11" => "minor eleventh", "chord.dominant13" => "dominant thirteenth", "chord.major13" => "major thirteenth", "chord.minor13" => "minor thirteenth", _ => id };
-        return terminology == MusicTerminology.French ? french : american;
-    }
+    private static string FullChordName(string id, MusicTerminology terminology) =>
+        KnownFullChordName(id, terminology) ?? id;
 
     /// <summary>Maps supported chord identifiers to localized full quality names, or null when unnamed.</summary>
-    private static string? KnownFullChordName(string id, MusicTerminology terminology)
-    {
-        var french = id switch { "chord.major" => "majeur", "chord.minor" => "mineur", "chord.diminished" => "diminué", "chord.augmented" => "augmenté", "chord.sus2" => "suspendu seconde", "chord.sus4" => "suspendu quarte", "chord.major6" => "sixte majeure", "chord.minor6" => "sixte mineure", "chord.dominant7" => "septième de dominante", "chord.major7" => "majeur septième", "chord.minor7" => "mineur septième", "chord.half-diminished7" => "semi-diminué septième", "chord.diminished7" => "diminué septième", "chord.dominant9" => "neuvième de dominante", "chord.major9" => "majeur neuvième", "chord.minor9" => "mineur neuvième", "chord.dominant11" => "onzième de dominante", "chord.major11" => "majeur onzième", "chord.minor11" => "mineur onzième", "chord.dominant13" => "treizième de dominante", "chord.major13" => "majeur treizième", "chord.minor13" => "mineur treizième", _ => null };
-        var american = id switch { "chord.major" => "major", "chord.minor" => "minor", "chord.diminished" => "diminished", "chord.augmented" => "augmented", "chord.sus2" => "suspended second", "chord.sus4" => "suspended fourth", "chord.major6" => "major sixth", "chord.minor6" => "minor sixth", "chord.dominant7" => "dominant seventh", "chord.major7" => "major seventh", "chord.minor7" => "minor seventh", "chord.half-diminished7" => "half-diminished seventh", "chord.diminished7" => "diminished seventh", "chord.dominant9" => "dominant ninth", "chord.major9" => "major ninth", "chord.minor9" => "minor ninth", "chord.dominant11" => "dominant eleventh", "chord.major11" => "major eleventh", "chord.minor11" => "minor eleventh", "chord.dominant13" => "dominant thirteenth", "chord.major13" => "major thirteenth", "chord.minor13" => "minor thirteenth", _ => null };
-        return terminology == MusicTerminology.French ? french : american;
-    }
+    private static string? KnownFullChordName(string id, MusicTerminology terminology) =>
+        ChordFullNames.TryGetValue(id, out var names)
+            ? (terminology == MusicTerminology.French ? names.French : names.American)
+            : null;
+
+    /// <summary>Localized full quality names for every standard chord identifier.</summary>
+    private static readonly IReadOnlyDictionary<string, (string French, string American)> ChordFullNames =
+        new Dictionary<string, (string French, string American)>(StringComparer.Ordinal)
+        {
+            [StandardChords.Major.Id] = ("majeur", "major"),
+            [StandardChords.Minor.Id] = ("mineur", "minor"),
+            [StandardChords.Diminished.Id] = ("diminué", "diminished"),
+            [StandardChords.Augmented.Id] = ("augmenté", "augmented"),
+            [StandardChords.SuspendedSecond.Id] = ("suspendu seconde", "suspended second"),
+            [StandardChords.SuspendedFourth.Id] = ("suspendu quarte", "suspended fourth"),
+            [StandardChords.MajorSixth.Id] = ("sixte majeure", "major sixth"),
+            [StandardChords.MinorSixth.Id] = ("sixte mineure", "minor sixth"),
+            [StandardChords.DominantSeventh.Id] = ("septième de dominante", "dominant seventh"),
+            [StandardChords.MajorSeventh.Id] = ("majeur septième", "major seventh"),
+            [StandardChords.MinorSeventh.Id] = ("mineur septième", "minor seventh"),
+            [StandardChords.HalfDiminishedSeventh.Id] = ("semi-diminué septième", "half-diminished seventh"),
+            [StandardChords.DiminishedSeventh.Id] = ("diminué septième", "diminished seventh"),
+            [StandardChords.DominantNinth.Id] = ("neuvième de dominante", "dominant ninth"),
+            [StandardChords.MajorNinth.Id] = ("majeur neuvième", "major ninth"),
+            [StandardChords.MinorNinth.Id] = ("mineur neuvième", "minor ninth"),
+            [StandardChords.DominantEleventh.Id] = ("onzième de dominante", "dominant eleventh"),
+            [StandardChords.MajorEleventh.Id] = ("majeur onzième", "major eleventh"),
+            [StandardChords.MinorEleventh.Id] = ("mineur onzième", "minor eleventh"),
+            [StandardChords.DominantThirteenth.Id] = ("treizième de dominante", "dominant thirteenth"),
+            [StandardChords.MajorThirteenth.Id] = ("majeur treizième", "major thirteenth"),
+            [StandardChords.MinorThirteenth.Id] = ("mineur treizième", "minor thirteenth"),
+        };
 
     /// <summary>Maps supported scale identifiers to localized names while preserving unknown identifiers.</summary>
     private static string ScaleName(string id, MusicTerminology terminology)

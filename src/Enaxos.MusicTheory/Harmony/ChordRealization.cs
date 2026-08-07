@@ -81,7 +81,7 @@ public sealed class ChordRealization : IEquatable<ChordRealization>
             if (degree < 0) degree = 0;
             var pitch = next.CurrentChord.Pitches[degree];
             var targetAbsolute = checked(_notes[index].AbsoluteSemitone + semitones);
-            var offset = targetAbsolute - pitch.Accidental.Semitones - NaturalSemitone(pitch.Letter);
+            var offset = targetAbsolute - pitch.Accidental.Semitones - NoteLetterInfo.NaturalSemitone(pitch.Letter);
             if (offset % 12 != 0) throw new InvalidOperationException("Transposed spelling is inconsistent.");
             notes[index] = new Note(pitch, offset / 12);
         }
@@ -156,17 +156,4 @@ public sealed class ChordRealization : IEquatable<ChordRealization>
             if (chord.Pitches[index].PitchClass == pitch.PitchClass) return index;
         return -1;
     }
-
-    /// <summary>Returns a natural letter offset used to recover the octave after chromatic transposition.</summary>
-    private static int NaturalSemitone(NoteLetter letter) => letter switch
-    {
-        NoteLetter.C => 0,
-        NoteLetter.D => 2,
-        NoteLetter.E => 4,
-        NoteLetter.F => 5,
-        NoteLetter.G => 7,
-        NoteLetter.A => 9,
-        NoteLetter.B => 11,
-        _ => throw new ArgumentOutOfRangeException(nameof(letter)),
-    };
 }

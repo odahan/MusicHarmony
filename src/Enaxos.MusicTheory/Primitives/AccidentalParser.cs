@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Enaxos.MusicTheory.Primitives;
 
 /// <summary>Centralizes parsing of the ASCII and Unicode accidental forms accepted by the public parsers.</summary>
@@ -63,6 +65,11 @@ internal static class AccidentalParser
             return true;
         }
 
+        if (text[0] == '(')
+        {
+            return TryReadParenthesized(text, out accidental, out consumed);
+        }
+
         switch (text[0])
         {
             case '#':
@@ -83,6 +90,30 @@ internal static class AccidentalParser
             default:
                 return false;
         }
+    }
+
+    /// <summary>
+    /// Reads a parenthesized mathematical spelling such as <c>(+3)</c> or <c>(-3)</c> and
+    /// reports its UTF-16 length so a following octave can be parsed.
+    /// </summary>
+    private static bool TryReadParenthesized(
+        ReadOnlySpan<char> text,
+        out Accidental accidental,
+        out int consumed)
+    {
+        accidental = default;
+        consumed = 0;
+
+        var closing = text.IndexOf(')');
+        if (closing < 1 ||
+            !int.TryParse(text[1..closing], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var semitones))
+        {
+            return false;
+        }
+
+        accidental = Accidental.FromSemitones(semitones);
+        consumed = closing + 1;
+        return true;
     }
 
     /// <summary>Determines whether a suffix begins directly with a signed or unsigned octave.</summary>

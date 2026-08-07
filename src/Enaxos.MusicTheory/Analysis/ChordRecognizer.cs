@@ -7,6 +7,16 @@ namespace Enaxos.MusicTheory.Analysis;
 /// <summary>Ranks standard chord definitions against observed absolute notes.</summary>
 public static class ChordRecognizer
 {
+    // Scoring weights tuned so missing structural tones outweigh added tones, while
+    // exact spelling and root position remain deterministic tie-breaking evidence.
+    private const double BaseScore = 100d;
+    private const double MissingTonePenalty = 20d;
+    private const double ImplicitOmissionPenalty = 5d;
+    private const double AddedTonePenalty = 10d;
+    private const double ExactSpellingBonus = 1d;
+    private const double RootPositionBonus = 2d;
+    private const double MaximumScore = 105d;
+
     /// <summary>Recognizes chord candidates from notes, using the lowest note as inversion evidence.</summary>
     public static IReadOnlyList<ChordRecognitionCandidate> Recognize(IEnumerable<Note> notes, ChordRecognitionOptions? options = null)
     {
@@ -34,21 +44,26 @@ public static class ChordRecognizer
                 if ((missing.Length > 0 && !options.AllowMissingTones && !implicitOmission) ||
                     (added.Length > 0 && !options.AllowAddedTones)) continue;
 
-                var recognized = chord.Pitches
-                    .Select(expected => ResolveRecognizedPitch(expected, observed, options.AllowEnharmonicEquivalence))
-                    .Where(pitch => pitch.HasValue)
-                    .Select(pitch => pitch!.Value)
-                    .ToArray();
-                var exactSpellings = chord.Pitches.Count(expected => observed.Contains(expected));
-                var inversion = Array.FindIndex(chord.Pitches.ToArray(), pitch => pitch.PitchClass == bass.PitchClass);
+                var recognized = new List<SpelledPitch>(chord.Pitches.Count);
+                var exactSpellings = 0;
+                foreach (var expected in chord.Pitches)
+                {
+                    var resolved = ResolveRecognizedPitch(expected, observed, options.AllowEnharmonicEquivalence);
+                    if (!resolved.HasValue) continue;
+                    if (resolved.Value == expected) exactSpellings++;
+                    recognized.Add(resolved.Value);
+                }
+
+                var inversion = FindPitchClassIndex(chord.Pitches, bass.PitchClass);
                 var bassPitch = inversion < 0
                     ? null
                     : ResolveRecognizedPitch(chord.Pitches[inversion], observed, options.AllowEnharmonicEquivalence);
                 // Missing structural tones carry a larger penalty than additions. Exact
                 // spelling and root position are deterministic tie-breaking evidence.
-                var missingPenalty = implicitOmission ? 5d : 20d;
-                var score = 100d - (missingPenalty * missing.Length) - (10d * added.Length) + exactSpellings + (inversion == 0 ? 2d : 0d);
-                candidates.Add(new ChordRecognitionCandidate(chord, inversion < 0 ? null : inversion, bassPitch, recognized, missing, added, score, Math.Clamp(score / 105d, 0d, 1d)));
+                var missingPenalty = implicitOmission ? ImplicitOmissionPenalty : MissingTonePenalty;
+                var score = BaseScore - (missingPenalty * missing.Length) - (AddedTonePenalty * added.Length)
+                    + (ExactSpellingBonus * exactSpellings) + (inversion == 0 ? RootPositionBonus : 0d);
+                candidates.Add(new ChordRecognitionCandidate(chord, inversion < 0 ? null : inversion, bassPitch, recognized.ToArray(), missing, added, score, Math.Clamp(score / MaximumScore, 0d, 1d)));
             }
 
         // Stable secondary ordering makes results reproducible when heuristic scores tie.
@@ -144,5 +159,19 @@ public static class ChordRecognizer
         }
 
         return true;
+    }
+
+    /// <summary>Finds the first chord-tone index with the bass's pitch class, or -1 for a non-chord bass.</summary>
+    private static int FindPitchClassIndex(IReadOnlyList<SpelledPitch> pitches, PitchClass pitchClass)
+    {
+        for (var index = 0; index < pitches.Count; index++)
+        {
+            if (pitches[index].PitchClass == pitchClass)
+            {
+                return index;
+            }
+        }
+
+        return -1;
     }
 }

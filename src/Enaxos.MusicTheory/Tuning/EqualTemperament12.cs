@@ -22,7 +22,7 @@ public sealed class EqualTemperament12 : ITuningSystem
     public double ReferenceFrequency { get; }
 
     /// <summary>Gets a note's frequency using a ratio of 2^(semitone distance / 12).</summary>
-    public double GetFrequency(Note note) => ReferenceFrequency * Math.Pow(2d, (note.AbsoluteSemitone - ReferenceNote.AbsoluteSemitone) / 12d);
+    public double GetFrequency(Note note) => ReferenceFrequency * Math.Pow(2d, ((long)note.AbsoluteSemitone - ReferenceNote.AbsoluteSemitone) / 12d);
 
     /// <summary>Gets the nearest note to a measured frequency in this tuning.</summary>
     /// <param name="frequency">A positive measured frequency in hertz.</param>

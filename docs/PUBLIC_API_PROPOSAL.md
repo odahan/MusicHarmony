@@ -1126,7 +1126,7 @@ string american = MusicFormatter.Format(
         TerminologyOverride = MusicTerminology.American
     }); // "Cm7"
 
-// The global default remains French.
+// The global default is American.
 ```
 
 Example of recognition followed by naming:

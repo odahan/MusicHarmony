@@ -21,9 +21,9 @@ public static class Transposition
         var targetLetter = (NoteLetter)targetLetterIndex;
 
         var sourceChromatic =
-            (long)NaturalSemitone(source.Letter) + source.Accidental.Semitones;
+            (long)NoteLetterInfo.NaturalSemitone(source.Letter) + source.Accidental.Semitones;
         var targetChromatic = sourceChromatic + (sign * (long)interval.Semitones);
-        var targetNatural = (12L * targetOctave) + NaturalSemitone(targetLetter);
+        var targetNatural = (12L * targetOctave) + NoteLetterInfo.NaturalSemitone(targetLetter);
         var accidental = targetChromatic - targetNatural;
 
         return new SpelledPitch(
@@ -60,7 +60,7 @@ public static class Transposition
         }
 
         var targetLetter = (NoteLetter)targetLetterIndex;
-        var targetNatural = (12L * targetOctave) + NaturalSemitone(targetLetter);
+        var targetNatural = (12L * targetOctave) + NoteLetterInfo.NaturalSemitone(targetLetter);
         var accidental = targetAbsolute - targetNatural;
         var targetPitch = new SpelledPitch(
             targetLetter,
@@ -105,17 +105,4 @@ public static class Transposition
 
         return (int)semitones;
     }
-
-    /// <summary>Returns the natural chromatic offset needed to solve for the target accidental.</summary>
-    private static int NaturalSemitone(NoteLetter letter) => letter switch
-    {
-        NoteLetter.C => 0,
-        NoteLetter.D => 2,
-        NoteLetter.E => 4,
-        NoteLetter.F => 5,
-        NoteLetter.G => 7,
-        NoteLetter.A => 9,
-        NoteLetter.B => 11,
-        _ => throw new ArgumentOutOfRangeException(nameof(letter)),
-    };
 }
