@@ -31,10 +31,10 @@ jobs:
         run: dotnet restore Enaxos.MusicTheory.sln
 
       - name: Build
-        run: dotnet build Enaxos.MusicTheory.sln --configuration Release --no-restore
+        run: dotnet build Enaxos.MusicTheory.sln --configuration Release --no-restore -m:1
 
       - name: Test
-        run: dotnet test tests/Enaxos.MusicTheory.Tests/Enaxos.MusicTheory.Tests.csproj --configuration Release --no-build --verbosity minimal
+        run: dotnet test tests/Enaxos.MusicTheory.Tests/Enaxos.MusicTheory.Tests.csproj --configuration Release --no-build --verbosity minimal -m:1
 
       - name: Verify tag matches package version
         if: github.ref_type == 'tag'

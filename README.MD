@@ -38,14 +38,15 @@ references used by the implementation are recorded in
 
 ## Requirements
 
-- .NET 8 SDK;
-- the SDK version selected by the repository is specified in `global.json`.
+The NuGet package targets `net8.0` and can be used by .NET 10 applications.
+Building from source requires the .NET 10 SDK selected by `global.json`.
+The test suite runs on .NET 10.
 
 ## Build and Test
 
 ```powershell
-dotnet build Enaxos.MusicTheory.sln --configuration Release
-dotnet test Enaxos.MusicTheory.sln --no-build --configuration Release
+dotnet build Enaxos.MusicTheory.sln --configuration Release -m:1
+dotnet test Enaxos.MusicTheory.sln --no-build --configuration Release -m:1
 ```
 
 ## Examples

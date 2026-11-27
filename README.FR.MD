@@ -38,14 +38,15 @@ références indépendantes utilisées sont consignées dans
 
 ## Prérequis
 
-- SDK .NET 8 ;
-- la version du SDK retenue par le dépôt est indiquée dans `global.json`.
+Le paquet NuGet cible `net8.0` et peut être utilisé dans des applications .NET 10.
+La compilation du dépôt nécessite le SDK .NET 10 sélectionné par `global.json`.
+La suite de tests s’exécute sur .NET 10.
 
 ## Compiler et tester
 
 ```powershell
-dotnet build Enaxos.MusicTheory.sln --configuration Release
-dotnet test Enaxos.MusicTheory.sln --no-build --configuration Release
+dotnet build Enaxos.MusicTheory.sln --configuration Release -m:1
+dotnet test Enaxos.MusicTheory.sln --no-build --configuration Release -m:1
 ```
 
 ## Exemples

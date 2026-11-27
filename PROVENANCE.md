@@ -205,8 +205,9 @@ implementation is written.
 
 ## Toolchain and dependencies
 
-- Target framework: .NET 8 (`net8.0`).
-- SDK selected by `global.json`: 8.0.422.
+- Library target framework: .NET 8 (`net8.0`).
+- Test target framework: .NET 10 (`net10.0`).
+- SDK selected by `global.json`: 10.0.115.
 - Production library: no third-party runtime dependency.
 - Test framework dependencies are declared explicitly in the test project and
   are used only to execute tests; they are not sources for domain behavior.

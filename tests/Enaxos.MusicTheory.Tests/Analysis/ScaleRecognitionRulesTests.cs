@@ -176,8 +176,8 @@ public sealed class ScaleRecognitionRulesTests
                 MaximumResults = 32,
             });
 
-        Assert.Single(result.Where(candidate =>
-            candidate.Scale.Pitches.Select(pitch => pitch.PitchClass.Value).Order().SequenceEqual([0, 1, 3, 4, 6, 7, 9, 10])));
+        Assert.Single(result, candidate =>
+            candidate.Scale.Pitches.Select(pitch => pitch.PitchClass.Value).Order().SequenceEqual([0, 1, 3, 4, 6, 7, 9, 10]));
     }
 
     [Fact]
