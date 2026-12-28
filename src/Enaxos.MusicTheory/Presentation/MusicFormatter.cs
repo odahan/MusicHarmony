@@ -111,6 +111,8 @@ public static class MusicFormatter
         }
 
         romanNumeral = Format(chord.Function, options);
+        if (chord.Chord.Definition.Degrees.Count == 4 && chord.Chord.Definition.Degrees.Any(degree => degree.Number == 7))
+            romanNumeral += "7";
         return true;
     }
 
@@ -136,7 +138,7 @@ public static class MusicFormatter
     }
 
     /// <summary>Maps conventional accidentals to glyphs and preserves arbitrary alterations numerically.</summary>
-    private static string AccidentalText(int value, AccidentalGlyphStyle style) => (value, style) switch
+    internal static string AccidentalText(int value, AccidentalGlyphStyle style) => (value, style) switch
     {
         (0, _) => "",
         (1, AccidentalGlyphStyle.Unicode) => "♯",

@@ -1,7 +1,7 @@
 # Enaxos Music Theory — Domain Specification
 
 Status: current specification aligned with the implementation
-Target: .NET 8.0
+Target: .NET 10.0
 Nature: maintained independent design
 
 ## 1. Intent

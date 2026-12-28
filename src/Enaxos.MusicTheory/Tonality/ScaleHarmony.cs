@@ -50,6 +50,32 @@ public static class ScaleHarmony
         return Array.AsReadOnly(result);
     }
 
+    /// <summary>Stacks four alternate tones from each degree of a seven-degree scale.</summary>
+    public static IReadOnlyList<ScaleChord> GetDiatonicSevenths(Scale scale)
+    {
+        ArgumentNullException.ThrowIfNull(scale);
+        if (scale.Pitches.Count != 7 || !scale.Definition.Degrees.Select(degree => degree.Number)
+            .SequenceEqual(Enumerable.Range(1, 7)))
+            throw new ArgumentException("Seventh-chord harmonization requires a seven-degree scale.", nameof(scale));
+
+        var result = new ScaleChord[7];
+        for (var index = 0; index < result.Length; index++)
+        {
+            var tones = Enumerable.Range(0, 4)
+                .Select(offset => scale.Pitches[(index + (2 * offset)) % 7]).ToArray();
+            var degrees = tones.Select(tone => DegreeFromRoot(tones[0], tone)).ToArray();
+            var definition = StandardChords.All.FirstOrDefault(chord => chord.Degrees.SequenceEqual(degrees))
+                ?? new ChordDefinition($"chord.scale-degree-seventh.{index + 1}", degrees);
+            var chord = Chord.Create(tones[0], definition);
+            var quality = definition.Equals(StandardChords.HalfDiminishedSeventh)
+                ? HarmonicChordQuality.HalfDiminished
+                : QualityOf(CreateDefinition(index + 1, tones[..3]));
+            result[index] = new ScaleChord(scale, new ScaleDegreeNumber(index + 1), chord, quality);
+        }
+
+        return Array.AsReadOnly(result);
+    }
+
     /// <summary>
     /// Returns standard chords whose pitch classes are fully contained in the scale.
     /// </summary>

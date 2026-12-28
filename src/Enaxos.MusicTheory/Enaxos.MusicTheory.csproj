@@ -1,15 +1,17 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <PackageId>Enaxos.MusicTheory</PackageId>
     <Title>Enaxos MusicTheory</Title>
-    <Version>1.2.5</Version>
+    <Version>2.0.1</Version>
+    <AssemblyVersion>1.2.5.0</AssemblyVersion>
+    <EnablePackageValidation>true</EnablePackageValidation>
     <Authors>Olivier Dahan</Authors>
     <Company>Enaxos</Company>
     <Product>Enaxos MusicTheory</Product>
     <Copyright>Copyright © 2026 Olivier Dahan. All rights reserved.</Copyright>
-    <Description>An independent .NET 8 library for representing and analyzing music theory concepts while preserving note spelling.</Description>
+    <Description>An independent .NET 10 library for representing and analyzing music theory concepts while preserving note spelling.</Description>
     <PackageTags>music-theory;harmony;music;midi;tuning;scales;chords;dotnet</PackageTags>
     <PackageProjectUrl>https://github.com/odahan/MusicHarmony</PackageProjectUrl>
     <RepositoryUrl>https://github.com/odahan/MusicHarmony</RepositoryUrl>
@@ -17,7 +19,7 @@
     <PackageReadmeFile>README.MD</PackageReadmeFile>
     <PackageLicenseFile>LICENSE.MD</PackageLicenseFile>
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
-    <PackageReleaseNotes>Release 1.2.5.</PackageReleaseNotes>
+    <PackageReleaseNotes>Requires .NET 10. The published 1.x API remains available to .NET 10 applications, and the 1.x NuGet releases remain available for .NET 8. This release adds cadence analysis, modal borrowing, secondary dominants, modulation, voice leading, tonal centers, and harmonization, with independent options for explanation language and note naming.</PackageReleaseNotes>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <ImplicitUsings>enable</ImplicitUsings>

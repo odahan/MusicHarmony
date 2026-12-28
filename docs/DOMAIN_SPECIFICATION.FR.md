@@ -1,7 +1,7 @@
 # Enaxos Music Theory — Spécification du domaine
 
 Statut : spécification courante alignée sur l'implémentation
-Cible : .NET 8.0
+Cible : .NET 10.0
 Nature : conception indépendante maintenue
 
 ## 1. Intention

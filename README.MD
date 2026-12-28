@@ -2,7 +2,7 @@
 
 [Version française](README.FR.MD)
 
-An independent .NET 8 library for representing and analyzing music theory
+An independent .NET 10 library for representing and analyzing music theory
 concepts while preserving note spelling.
 
 ## NuGet package
@@ -10,20 +10,20 @@ concepts while preserving note spelling.
 `Enaxos.MusicTheory` is available from [NuGet.org](https://www.nuget.org/packages/Enaxos.MusicTheory).
 
 ```powershell
-dotnet add package Enaxos.MusicTheory --version 1.2.5
+dotnet add package Enaxos.MusicTheory --version 2.0.1
 ```
 
 The package can also be installed through the [NuGet Package Manager](https://www.nuget.org/packages/Enaxos.MusicTheory) or referenced directly:
 
 ```xml
-<PackageReference Include="Enaxos.MusicTheory" Version="1.2.5" />
+<PackageReference Include="Enaxos.MusicTheory" Version="2.0.1" />
 ```
 
-This project is a clean-room rewrite. Its behavior is defined by the
-[domain specification](docs/DOMAIN_SPECIFICATION.md) and the
-[public API proposal](docs/PUBLIC_API_PROPOSAL.md). The process and independent
-references used by the implementation are recorded in
-[PROVENANCE.md](PROVENANCE.md).
+## Documentation
+
+- [MusicTheory 2.0.1 specification](docs/Specs-V201.EN.md) covers the contextual harmony features, worked examples, bilingual explanations, and .NET 10 requirements.
+- The complete 2.0.1 public API is available in [Markdown](docs/API%20FULL%20DOC.md) and [HTML](docs/API%20FULL%20DOC.html). **[V2]** marks types and members added in 2.x.
+- The [domain specification](docs/DOMAIN_SPECIFICATION.md) and the [1.2.5 API contract](docs/PUBLIC_API_PROPOSAL.md) document the original rules and API. [PROVENANCE.md](PROVENANCE.md) records the clean-room process and independent references.
 
 ## Features
 
@@ -38,9 +38,9 @@ references used by the implementation are recorded in
 
 ## Requirements
 
-The NuGet package targets `net8.0` and can be used by .NET 10 applications.
-Building from source requires the .NET 10 SDK selected by `global.json`.
-The test suite runs on .NET 10.
+The 2.0.1 NuGet package targets `net10.0`. The published 1.x packages
+remain available for .NET 8 projects. The library and test suite build with the
+.NET 10 SDK selected by `global.json`.
 
 ## Build and Test
 
@@ -82,7 +82,7 @@ if (ChordRecognizer.TryRecognizeBest(notes, out var candidate))
 {
     Console.WriteLine(candidate.Chord.Symbol);     // C
     Console.WriteLine(candidate.InversionNumber);  // 1 (first inversion)
-    Console.WriteLine(candidate.Confidence);       // 1
+    Console.WriteLine(candidate.Confidence);       // 103 / 105
 }
 ```
 
@@ -139,6 +139,57 @@ var concertA = Note.Parse("A4");
 var frequency = new EqualTemperament12().GetFrequency(concertA); // 440 Hz
 var midiNumber = MidiNote.ToNumber(concertA);                    // 69
 ```
+
+## Contextual harmony in 2.0.1
+
+The new analyses return musical values such as chord degrees, observed notes,
+proposed resolutions, and the indices of chords within the progression. Format
+the results in English or French independently of the choice of letter names or
+fixed do.
+
+```csharp
+using Enaxos.MusicTheory.Presentation;
+using Enaxos.MusicTheory.Tonality;
+
+var home = MusicalKey.Parse("C");
+var target = MusicalKey.Parse("G");
+var start = HarmonicChord.Parse("C").Chord;
+var paths = Modulations.Suggest(home, target, startingChord: start);
+
+var explanation = HarmonyExplanationFormatter.Format(paths[0], new HarmonyExplanationOptions
+{
+    Language = ExplanationLanguage.French,
+    NoteNaming = NoteNaming.LetterNames,
+});
+// Passage possible de C majeur à G majeur : C → Am → D7 → G.
+// Am relie le degré vi de la tonalité de départ au degré ii de la tonalité d’arrivée.
+```
+
+| API | Inputs and results |
+| --- | --- |
+| `Cadences.Analyze`, `Cadences.Suggest` | Analyze ordered chords in a key or propose a cadence with optional preparation, bass, and soprano. Supply phrase-end indices to identify actual closure. |
+| `ModalInterchange.Compare`, `Suggest`, `Analyze` | Compare scales on the same written tonic. Find borrowed triads or sevenths, source modes, and possible chromatic lines through neighboring chords. |
+| `SecondaryDominants.Analyze`, `Suggest` | Identify or construct the dominant of a diatonic target. An observed successor helps establish whether it reaches the target. |
+| `Modulations.FindPivots`, `Suggest` | Find common chords between scales or propose a route between keys using a diatonic pivot, a borrowed pivot, or the target dominant. |
+| `VoiceLeading.Analyze`, `Suggest`, `SuggestResolutions` | Find common tones and voice tendencies. With a voiced starting chord, rank target realizations using bass, soprano, range, and movement constraints. |
+| `TonalCenters.Analyze`, `AnalyzeMelody`, `FindCompatibleKeys` | Rank tonal interpretations of a progression, an ordered melody, or an unordered pitch collection. Phrase endings and authentic arrivals provide context for a possible change of key. |
+| `Harmonization.Suggest`, `SuggestProgressions` | Harmonize one pitch, an ordered group of notes, or a melody supplied in harmonic slots. Reharmonize an existing progression with optional preservation of bass, function, or cadences. |
+
+`HarmonicChord.Parse` accepts invariant chord symbols. An identified
+`Chord` can be paired with observed outer voices. `RecognizePitches` returns the
+possible exact readings of an unordered set, and `RecognizeNotes` includes the
+observed bass and soprano. Progression and phrase indices are zero-based.
+
+Scores and candidate rankings are heuristic. Identical notes can support more
+than one key or chord, and a dominant-to-tonic arrival can be temporary. The
+results keep the musical evidence available for the application to inspect.
+
+The 2.0.1 package retains the 1.x public API for .NET 10 applications. The legacy
+`MusicFormatter` uses the published 1.x French default. The new
+`HarmonyExplanationFormatter` defaults to English prose and letter names per
+call. The release workflow compares the .NET 10 assembly with the published
+1.2.0 and 1.2.5 assemblies and runs a .NET 10 client compiled against 1.2.5
+with the new assembly.
 
 ## Built-in scale catalog
 

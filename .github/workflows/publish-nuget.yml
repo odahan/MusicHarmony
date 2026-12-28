@@ -50,6 +50,12 @@ jobs:
       - name: Pack
         run: dotnet pack src/Enaxos.MusicTheory/Enaxos.MusicTheory.csproj --configuration Release --no-build --output artifacts/packages
 
+      - name: Check 1.x API and precompiled .NET 10 consumer
+        shell: pwsh
+        run: |
+          [xml]$project = Get-Content src/Enaxos.MusicTheory/Enaxos.MusicTheory.csproj
+          ./tests/CompatibilitySmoke/Verify.ps1 -ExpectedVersion $project.Project.PropertyGroup.Version
+
       - name: NuGet login
         uses: NuGet/login@v1
         id: nuget-login
